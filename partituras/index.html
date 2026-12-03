@@ -293,7 +293,7 @@ body.stage #fiBtn{display:none!important}
   <div id="backdrop"></div>
   <aside id="side">
     <h1>Partituras en vivo</h1>
-    <div class="sub">Funciona sin internet · v22</div>
+    <div class="sub">Funciona sin internet · v23</div>
     <input id="q" placeholder="Buscar canción…   ( / )" autocomplete="off" spellcheck="false">
     <div id="tabs"><button id="tSet" class="on" tabindex="-1">Repertorio <span id="cSet"></span></button><button id="tLib" tabindex="-1">Biblioteca <span id="cLib"></span></button></div>
     <ul id="songs"></ul>
@@ -1328,6 +1328,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function cleanText(s){
     return s.replace(/[\u200b\u200c\u200d\ufeff]/g,'').replace(/\r\n?/g,'\n').replace(/ /g,' ').replace(/\t/g,'    ').replace(/[ ]+$/gm,'').replace(/\n{3,}/g,'\n\n').replace(/^\n+|\n+$/g,'');
   }
+  // Título de sección solo si es corto y "de etiqueta": con dos puntos, entre corchetes/paréntesis, o con palabras tipo número/x2/final.
+  // Evita que una letra que empieza con "Solo…", "Final…" o "Coro…" se tome como título.
+  function isSec(line){
+    var t = line.trim(); if(!t || t.length>=60 || !SECTION.test(t)) return false;
+    if(/:|^[\[(]|[\])]$/.test(t)) return true;
+    var w = t.split(/\s+/).slice(1);
+    return w.every(function(x){ return /^(\d+|x\d+|×\d+|\d+x|final|bis|i{1,3}|iv|v|coro|chorus|instrumental|1ro|2do|3ro|-)$/i.test(x); });
+  }
   function lineKind(line){
     line = line.replace(/[\u200b\u200c\u200d\ufeff]/g,'');
     if(!line.trim()) return 'blank';
@@ -1335,7 +1343,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var real = toks.filter(function(t){ return !NEUTRAL.test(t) && !/:$/.test(t) && !/^\[[^\]]*\]$/.test(t); });
     var chords = real.filter(function(t){ return !!parseTok(t); });
     if(chords.length>=1 && chords.length/real.length>=0.6) return 'chords';
-    if(SECTION.test(line) && line.length<60) return 'section';
+    if(isSec(line)) return 'section';
     return 'lyric';
   }
   function tLine(line,shift,flats){
