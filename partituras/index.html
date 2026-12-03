@@ -80,6 +80,32 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:
 .tpage .cp>.ch{padding-right:.4em;line-height:1.25}
 .tpage .ch{color:#e8863a;font-weight:700}
 .tpage .sec{color:#e8863a;font-weight:800;text-transform:uppercase}
+.tpage.v19{background:#fbfaf7;color:#23263a;padding:0 0 1.6em;border-radius:10px}
+.tpage.v19 .hd{padding:1.3em 1.6em .9em;border-bottom:1px solid #e6e3ee;background:linear-gradient(180deg,#f3f1fa,#fbfaf7)}
+.tpage.v19 .min{font-size:.62em;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#d1452a}
+.tpage.v19 h2{color:#1d2340;text-align:left;margin:.15em 0 .3em;font-size:1.9em;font-weight:800;letter-spacing:-.01em;text-transform:none;line-height:1.1}
+.tpage.v19 .meta{display:flex;gap:.5em;flex-wrap:wrap}
+.tpage.v19 .key{background:#1d2340;color:#fff;font-weight:700;font-size:.82em;padding:.28em .8em;border-radius:99px}
+.tpage.v19 .key small{font-weight:500;opacity:.75}
+.tpage.v19 .note{margin-top:.6em;font-size:.82em;color:#6c6a80}
+.tpage.v19 .note .row{white-space:normal}
+.tpage.v19 .bd{padding:1.1em 1.6em 0;column-width:19em;column-gap:2.2em}
+.tpage.v19 .blk{break-inside:avoid;margin:0 0 1em;padding:.55em .8em .6em;border-left:3px solid #cfcbe0;border-radius:0 8px 8px 0}
+.tpage.v19 .blk.coro{background:#e7f5f2;border-left-color:#2a9d8f}
+.tpage.v19 .blk.pre{border-left-color:#7b6cf6;background:#f3f1fe}
+.tpage.v19 .blk.puente{border-left-color:#f2a541;background:#fdf3e1}
+.tpage.v19 .blk.inst{border-left-color:#cfcbe0;border-left-style:dashed}
+.tpage.v19 .lab{font-size:.66em;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6c6a80;margin-bottom:.35em}
+.tpage.v19 .blk.coro .lab{color:#1f7a6f}
+.tpage.v19 .blk.pre .lab{color:#5a4bd6}
+.tpage.v19 .blk.puente .lab{color:#b06d12}
+.tpage.v19 .row{white-space:pre;line-height:1.3;margin:.12em 0}
+.tpage.v19 .ch,.tpage.v19 .chl{color:#d1452a;font-weight:800}
+.tpage.v19 .chl{word-spacing:.5em}
+.tpage.v19 .cp>.ch{font-size:.88em}
+.tpage.v19 .ly{font-weight:500}
+.tpage.v19 .gap{height:.45em}
+.tpage.v19 .cc:hover{background:#d1452a26}
 #app.invert .tpage{filter:invert(1) hue-rotate(180deg)}
 #tbar,#backdrop{display:none}
 button,label{touch-action:manipulation}
@@ -259,7 +285,7 @@ body.stage #fiBtn{display:none!important}
   <div id="backdrop"></div>
   <aside id="side">
     <h1>Partituras en vivo</h1>
-    <div class="sub">Funciona sin internet · v18</div>
+    <div class="sub">Funciona sin internet · v19</div>
     <input id="q" placeholder="Buscar canción…   ( / )" autocomplete="off" spellcheck="false">
     <div id="tabs"><button id="tSet" class="on" tabindex="-1">Repertorio <span id="cSet"></span></button><button id="tLib" tabindex="-1">Biblioteca <span id="cLib"></span></button></div>
     <ul id="songs"></ul>
@@ -1341,21 +1367,52 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       });
       return out.join('');
     }
+    // Hoja v19: encabezado con tono, bloques por sección (el coro resaltado) y columnas si la pantalla es ancha.
+    function secType(t){ t = norm(t);
+      if(/pre.?coro|pre.?chorus/.test(t)) return 'pre';
+      if(/coro|estribillo|chorus/.test(t)) return 'coro';
+      if(/puente|bridge/.test(t)) return 'puente';
+      if(/verso|estrofa|verse/.test(t)) return 'verso';
+      return 'inst'; }
+    var blocks = [], cur = {type:'nota', label:'', rows:[]}, note = [];
     for(var li=0; li<lines.length; li++){
       var l = lines[li], k = lineKind(l), out = l;
+      var mi = /^\s*([^:]{2,24}):\s*(\S.*)$/.exec(l);
+      if(mi && SECTION.test(mi[1]) && lineKind(mi[2])==='chords') k = 'section';
+      if(k==='section'){
+        if(cur.rows.length || cur.label) blocks.push(cur);
+        var lab = l.trim(), m2 = /^(.*?:)\s*(.+)$/.exec(lab), rest = '';
+        if(m2 && lineKind(m2[2])==='chords'){ lab = m2[1]; rest = m2[2]; }
+        cur = {type:secType(lab), label:lab.replace(/:\s*$/,''), rows:[]};
+        if(rest){ var r2 = (sh||va) ? tLine(rest,sh,flats) : rest; cur.rows.push('<div class="row chl">'+wrapChords(r2).replace(/\s{2,}/g,'  ')+'</div>'); }
+        continue;
+      }
       if(k==='chords'){
         if(sh||va) out = tLine(l,sh,flats);
         var nx = lines[li+1];
-        if(nx!=null && lineKind(nx)==='lyric'){ html.push(pairHTML(out,nx)); li++; out = out.length>nx.length ? out : nx; }
-        else html.push('<span class="ch">'+wrapChords(out)+'</span>');
+        if(nx!=null && lineKind(nx)==='lyric'){ cur.rows.push('<div class="row">'+pairHTML(out,nx)+'</div>'); li++; }
+        else cur.rows.push('<div class="row chl">'+wrapChords(out)+'</div>');
       }
-      else if(k==='section'){ html.push('<span class="sec">'+esc(l)+'</span>'); }
-      else html.push(esc(l));
-      if(out.length>maxL) maxL = out.length;
+      else if(k==='blank'){ if(cur.rows.length) cur.rows.push('<div class="gap"></div>'); }
+      else cur.rows.push('<div class="row ly1">'+esc(l)+'</div>');
     }
+    if(cur.rows.length || cur.label) blocks.push(cur);
+    // Notas del principio (antes de la primera sección): van al encabezado, sin repetir el título.
+    if(blocks.length && blocks[0].type==='nota'){
+      var tn = norm(cleanName(s.name));
+      note = blocks.shift().rows.filter(function(r){ return r.indexOf('class="gap"')<0 && norm(r.replace(/<[^>]+>/g,'')).indexOf(tn)!==0; });
+    }
+    var key = s.origKey ? (sh ? tToken(s.origKey,'chord',sh,flats) : s.origKey) : '';
     var avail = Math.max(280, viewer.clientWidth-20);
-    var fs = Math.max(11, Math.min(22, (avail-40)/(maxL*0.62))) * zoom;
-    viewer.innerHTML = '<div class="tpage" style="font-size:'+fs.toFixed(1)+'px;width:'+Math.min(avail, Math.ceil(maxL*fs*0.62+fs*3+20))+'px"><div class="tbar">MINISTERIO DE ALABANZA</div><h2></h2><div class="tx">'+html.join('\n')+'</div></div>';
+    var fs = Math.max(14, Math.min(22, avail/34)) * zoom;
+    var bodyHTML = blocks.map(function(bk){
+      return '<section class="blk '+bk.type+'">'+(bk.label?'<div class="lab">'+esc(bk.label)+'</div>':'')+bk.rows.join('')+'</section>';
+    }).join('');
+    viewer.innerHTML = '<div class="tpage v19" style="font-size:'+fs.toFixed(1)+'px;width:'+Math.min(avail, Math.round(fs*62))+'px">'
+      + '<div class="hd"><div class="min">Ministerio de Alabanza</div><h2></h2>'
+      + '<div class="meta">'+(key?'<span class="key">Tono '+esc(key)+(sh?' <small>(original '+esc(s.origKey)+')</small>':'')+'</span>':'')+'</div>'
+      + (note.length?'<div class="note">'+note.join('')+'</div>':'')+'</div>'
+      + '<div class="bd">'+bodyHTML+'</div></div>';
     viewer.querySelector('h2').textContent = cleanName(s.name);
     if(resetScroll) viewer.scrollTop = 0; else viewer.scrollTop = prevRatio*(viewer.scrollHeight-viewer.clientHeight);
   }
