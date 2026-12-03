@@ -15,6 +15,7 @@
 <style>
 :root{--bg:#0e0e10;--panel:#18181b;--line:#2a2a30;--fg:#f4f4f5;--muted:#9a9aa3;--accent:#f5c518}
 *{box-sizing:border-box}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:swap;src:url(plus-jakarta-sans-latin.woff2) format('woff2')}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 #app{display:flex;height:100%}
 #side{width:300px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column}
@@ -71,10 +72,12 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:
 .mrow button{border:0;border-radius:9px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer}
 #msave{background:var(--accent);color:#111}
 #mcancel{background:#26262b;color:var(--fg)}
-.tpage{margin:0 auto 14px;background:#fff;color:#111;box-shadow:0 2px 14px #0009;padding:0 0 30px;overflow-x:auto}
+.tpage{font-family:"Plus Jakarta Sans",-apple-system,sans-serif;margin:0 auto 14px;background:#fff;color:#111;box-shadow:0 2px 14px #0009;padding:0 0 30px;overflow-x:auto}
 .tpage .tbar{background:#e8863a;color:#fff;text-align:center;font-weight:700;font-size:.62em;letter-spacing:.06em;padding:.55em 0}
 .tpage h2{color:#e8863a;text-align:center;margin:.9em 0 .7em;font-size:1.6em;letter-spacing:.02em;text-transform:uppercase}
-.tpage pre{margin:0 auto;padding:0 1.4em;font-family:ui-monospace,Menlo,Consolas,"Courier New",monospace;line-height:1.38;white-space:pre;width:max-content;max-width:100%}
+.tpage .tx{margin:0 auto;padding:0 1.4em;font-family:"Plus Jakarta Sans",-apple-system,sans-serif;font-weight:500;line-height:1.45;white-space:pre;width:max-content;max-width:100%}
+.tpage .cp{display:inline-flex;flex-direction:column;vertical-align:bottom;white-space:pre}
+.tpage .cp>.ch{padding-right:.4em;line-height:1.25}
 .tpage .ch{color:#e8863a;font-weight:700}
 .tpage .sec{color:#e8863a;font-weight:800;text-transform:uppercase}
 #app.invert .tpage{filter:invert(1) hue-rotate(180deg)}
@@ -256,7 +259,7 @@ body.stage #fiBtn{display:none!important}
   <div id="backdrop"></div>
   <aside id="side">
     <h1>Partituras en vivo</h1>
-    <div class="sub">Funciona sin internet · v17</div>
+    <div class="sub">Funciona sin internet · v18</div>
     <input id="q" placeholder="Buscar canción…   ( / )" autocomplete="off" spellcheck="false">
     <div id="tabs"><button id="tSet" class="on" tabindex="-1">Repertorio <span id="cSet"></span></button><button id="tLib" tabindex="-1">Biblioteca <span id="cLib"></span></button></div>
     <ul id="songs"></ul>
@@ -1326,16 +1329,33 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var sh = s.shift||0, flats = curFlats(s), prevRatio = viewer.scrollHeight>viewer.clientHeight ? viewer.scrollTop/(viewer.scrollHeight-viewer.clientHeight) : 0;
     var va = setVarContext(s);
     var lines = s.text.split('\n'), maxL = 24, html = [];
-    lines.forEach(function(l){
-      var k = lineKind(l), out = l;
-      if(k==='chords'){ if(sh||va) out = tLine(l,sh,flats); html.push('<span class="ch">'+wrapChords(out)+'</span>'); }
+    // Acorde arriba de la sílaba: con letra proporcional, cada acorde va en un bloque con su pedazo de letra debajo.
+    function pairHTML(chl, ly){
+      var re = /\S+/g, m, pos = [], out = [];
+      while((m = re.exec(chl))) pos.push({i:m.index, t:m[0]});
+      var first = pos.length ? pos[0].i : ly.length;
+      if(first>0) out.push('<span class="cp"><span class="ch"> </span><span class="ly">'+esc(ly.slice(0,first))+'</span></span>');
+      pos.forEach(function(p,j){
+        var seg = j+1<pos.length ? ly.slice(p.i, pos[j+1].i) : ly.slice(p.i);
+        out.push('<span class="cp"><span class="ch">'+wrapChords(p.t)+'</span><span class="ly">'+(seg ? esc(seg) : ' ')+'</span></span>');
+      });
+      return out.join('');
+    }
+    for(var li=0; li<lines.length; li++){
+      var l = lines[li], k = lineKind(l), out = l;
+      if(k==='chords'){
+        if(sh||va) out = tLine(l,sh,flats);
+        var nx = lines[li+1];
+        if(nx!=null && lineKind(nx)==='lyric'){ html.push(pairHTML(out,nx)); li++; out = out.length>nx.length ? out : nx; }
+        else html.push('<span class="ch">'+wrapChords(out)+'</span>');
+      }
       else if(k==='section'){ html.push('<span class="sec">'+esc(l)+'</span>'); }
       else html.push(esc(l));
       if(out.length>maxL) maxL = out.length;
-    });
+    }
     var avail = Math.max(280, viewer.clientWidth-20);
     var fs = Math.max(11, Math.min(22, (avail-40)/(maxL*0.62))) * zoom;
-    viewer.innerHTML = '<div class="tpage" style="font-size:'+fs.toFixed(1)+'px;width:'+Math.min(avail, Math.ceil(maxL*fs*0.62+fs*3+20))+'px"><div class="tbar">MINISTERIO DE ALABANZA</div><h2></h2><pre>'+html.join('\n')+'</pre></div>';
+    viewer.innerHTML = '<div class="tpage" style="font-size:'+fs.toFixed(1)+'px;width:'+Math.min(avail, Math.ceil(maxL*fs*0.62+fs*3+20))+'px"><div class="tbar">MINISTERIO DE ALABANZA</div><h2></h2><div class="tx">'+html.join('\n')+'</div></div>';
     viewer.querySelector('h2').textContent = cleanName(s.name);
     if(resetScroll) viewer.scrollTop = 0; else viewer.scrollTop = prevRatio*(viewer.scrollHeight-viewer.clientHeight);
   }
