@@ -293,7 +293,7 @@ body.stage #fiBtn{display:none!important}
   <div id="backdrop"></div>
   <aside id="side">
     <h1>Partituras en vivo</h1>
-    <div class="sub">Funciona sin internet · v21</div>
+    <div class="sub">Funciona sin internet · v22</div>
     <input id="q" placeholder="Buscar canción…   ( / )" autocomplete="off" spellcheck="false">
     <div id="tabs"><button id="tSet" class="on" tabindex="-1">Repertorio <span id="cSet"></span></button><button id="tLib" tabindex="-1">Biblioteca <span id="cLib"></span></button></div>
     <ul id="songs"></ul>
@@ -1326,9 +1326,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
   }
   function cleanText(s){
-    return s.replace(/\r\n?/g,'\n').replace(/ /g,' ').replace(/\t/g,'    ').replace(/[ ]+$/gm,'').replace(/\n{3,}/g,'\n\n').replace(/^\n+|\n+$/g,'');
+    return s.replace(/[\u200b\u200c\u200d\ufeff]/g,'').replace(/\r\n?/g,'\n').replace(/ /g,' ').replace(/\t/g,'    ').replace(/[ ]+$/gm,'').replace(/\n{3,}/g,'\n\n').replace(/^\n+|\n+$/g,'');
   }
   function lineKind(line){
+    line = line.replace(/[\u200b\u200c\u200d\ufeff]/g,'');
     if(!line.trim()) return 'blank';
     var toks = line.match(/\S+/g) || [];
     var real = toks.filter(function(t){ return !NEUTRAL.test(t) && !/:$/.test(t) && !/^\[[^\]]*\]$/.test(t); });
@@ -1374,7 +1375,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     var s = songs[current], viewer = $('viewer'); if(!s) return;
     var sh = s.shift||0, flats = curFlats(s), prevRatio = viewer.scrollHeight>viewer.clientHeight ? viewer.scrollTop/(viewer.scrollHeight-viewer.clientHeight) : 0;
     var va = setVarContext(s);
-    var lines = s.text.split('\n'), maxL = 24, html = [];
+    var lines = s.text.replace(/[\u200b\u200c\u200d\ufeff]/g,'').split('\n'), maxL = 24, html = [];
     // Acorde arriba de la sílaba: con letra proporcional, cada acorde va en un bloque con su pedazo de letra debajo.
     function pairHTML(chl, ly){
       var re = /\S+/g, m, pos = [], out = [];
