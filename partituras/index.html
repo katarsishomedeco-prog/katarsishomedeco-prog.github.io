@@ -286,6 +286,77 @@ body.stage #fiBtn{display:none!important}
 #fiModal .mbox{width:min(560px,100%)}
 #fiModal label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
 #fiModal textarea{min-height:70px;font-family:inherit;white-space:normal}
+/* v24: barra de arriba prolija + modo "solo la hoja" */
+#modeBar{padding:5px 18px;gap:8px}
+.msw button{padding:5px 14px;font-size:12.5px}
+#stageBtn,#hojaBtn{padding:5px 12px;font-size:12.5px}
+#hojaBtn{background:#26262b;border:1px solid #3a3a42;color:var(--fg);border-radius:8px;font-weight:700;cursor:pointer}
+#hojaBtn:hover{background:#3a3a42}
+#bar{gap:10px 14px;padding:10px 18px}
+#bar .brk{flex-basis:100%;height:0}
+#bar .t{font-size:18px;font-weight:700;letter-spacing:.2px}
+#kw{gap:10px}
+#kw label{font-size:11px;text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;gap:6px}
+#kw select{padding:3px 6px;font-size:13px}
+#ks{min-width:0;font-size:14px}
+.tb,#vw .vb{gap:2px;background:#1c1c20;border:1px solid #34343b;border-radius:10px;padding:2px}
+.tb button,#vw .vb button{background:transparent;border:0;border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:600;color:#d6d6dc}
+.tb button:hover,#vw .vb button:hover{background:#2c2c33}
+#vw .vb button.on{background:var(--accent);color:#111}
+.tb button kbd,#vw kbd{display:none}
+#vw{flex:1 1 auto;min-width:0;gap:10px}
+#vw > span:first-child{font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+#vd{min-width:0;flex:1 1 140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tools{display:flex;gap:6px;align-items:center;margin-left:auto}
+#bar .n{order:0}#bar .t{order:1}#tools{order:2}#bar .brk{order:3}#kw{order:4}#vw{order:5}
+#kw{padding-right:14px;border-right:1px solid #34343b}
+#tools #spBtn,#tools #pnBtn,#tools #fiBtn{background:#1c1c20;border:1px solid #34343b;color:#d6d6dc;border-radius:9px;padding:5px 11px;font-size:12.5px;font-weight:600}
+#tools #spBtn:hover,#tools #pnBtn:hover,#tools #fiBtn:hover{background:#2c2c33}
+#tools #spBtn{color:#5fd88a}#tools #pnBtn{color:#8fd0ff}
+#hojaFab{display:none;position:fixed;top:10px;right:14px;z-index:40;background:#1c1c20e6;color:#fff;border:1px solid #3a3a42;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;opacity:.5;transition:opacity .2s}
+#hojaFab:hover{opacity:1}
+body.hoja #hojaFab{display:block}
+body.hoja #side,body.hoja #modeBar,body.hoja #bar,body.hoja #fiLine,body.hoja #tbar{display:none!important}
+body.hoja #viewer{padding-top:8px}
+@media (max-width:860px){ #bar{padding:8px 10px} #kw{border-right:0;padding-right:0} #hojaFab{right:12px;opacity:.75} }
+/* v24: barra de canciones fija abajo (compu y celu) */
+#dock{flex:none;background:#111114;border-top:1px solid var(--line)}
+#navbar{display:flex;align-items:stretch;gap:8px;padding:8px 14px}
+#navbar button{background:#1c1c20;border:1px solid #34343b;color:var(--fg);border-radius:12px;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px;padding:8px 14px;min-width:0}
+#navbar button:hover:not(:disabled){background:#2c2c33}
+#navbar button:active:not(:disabled){background:var(--accent);color:#111}
+#navbar button:disabled{opacity:.3;cursor:default}
+#nvPrev,#nvNext{flex:1 1 0}
+#nvNext{justify-content:flex-end;text-align:right}
+#navbar .ar{font-size:20px;color:var(--accent);flex:none}
+#navbar button:active .ar{color:#111}
+#navbar .lb{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+#navbar .lb small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+#navbar .lb b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nvPos{flex:none;align-self:center;font-weight:800;font-size:15px;color:var(--muted);min-width:56px;text-align:center}
+#nvList{display:none!important}
+body.harmMode #dock{display:none}
+@media (max-width:860px){
+  #dock{position:fixed;left:0;right:0;bottom:0;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+  #navbar{padding:6px 6px 4px;gap:6px}
+  #nvList{display:flex!important;flex:none;font-size:18px;padding:8px 14px!important}
+  #navbar button{padding:8px 10px;gap:6px}
+  #navbar .lb b{font-size:14px}
+  #nvPos{min-width:40px;font-size:13px}
+  #tbar{position:static;grid-template-columns:repeat(7,1fr);padding:0 6px 6px;border-top:0;background:transparent}
+  #tbar button{padding:10px 0;font-size:14px}
+  #tbar [data-t="list"],#tbar [data-t="prev"],#tbar [data-t="next"]{display:none}
+  body.hoja #viewer{padding-bottom:110px}
+  #modeBar{padding:6px 8px;gap:6px}
+  #modeBar button{white-space:nowrap}
+  .msw button{padding:6px 10px}
+  #stageBtn,#hojaBtn{padding:6px 9px}
+  #vw > span:first-child{display:none}
+  #vw .vb{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+  #vw .vb button{padding:7px 11px;white-space:nowrap;flex:none}
+  #kw label{font-size:10px}
+  #hojaFab{bottom:auto;top:10px}
+}
 </style>
 </head>
 <body>
@@ -293,7 +364,7 @@ body.stage #fiBtn{display:none!important}
   <div id="backdrop"></div>
   <aside id="side">
     <h1>Partituras en vivo</h1>
-    <div class="sub">Funciona sin internet · v23</div>
+    <div class="sub">Funciona sin internet · v24</div>
     <input id="q" placeholder="Buscar canción…   ( / )" autocomplete="off" spellcheck="false">
     <div id="tabs"><button id="tSet" class="on" tabindex="-1">Repertorio <span id="cSet"></span></button><button id="tLib" tabindex="-1">Biblioteca <span id="cLib"></span></button></div>
     <ul id="songs"></ul>
@@ -319,11 +390,11 @@ body.stage #fiBtn{display:none!important}
       <b>C</b> medio tono más · <b>V</b> un tono más · <b>B</b> tono original<br>
       <b>N</b> cambiar versión (progresión alternativa) · botón <b>♪</b> en cada canción<br>
       <b>+</b> <b>−</b> <b>R</b>: zoom · <b>I</b>: invertir colores<br>
-      <b>L</b>: ocultar lista · <b>F</b>: pantalla completa
+      <b>L</b>: ocultar lista · <b>H</b>: solo la hoja · <b>F</b>: pantalla completa
     </details>
   </aside>
   <section id="main">
-    <div id="modeBar"><span class="msw"><button data-m="song" class="on" tabindex="-1">Partituras</button><button data-m="harm" tabindex="-1">Armonía</button></span><button id="stageBtn" tabindex="-1" title="Modo escenario: bloquea cambios accidentales y pone todo oscuro">🎭 Escenario</button></div>
+    <div id="modeBar"><span class="msw"><button data-m="song" class="on" tabindex="-1">Partituras</button><button data-m="harm" tabindex="-1">Armonía</button></span><button id="stageBtn" tabindex="-1" title="Modo escenario: bloquea cambios accidentales y pone todo oscuro">🎭 Escenario</button><button id="hojaBtn" tabindex="-1" title="Esconder todo y ver solo la hoja (tecla H)">📄 Solo la hoja</button></div>
     <div id="bar">
       <span class="n" id="bn">–</span><span class="t" id="bt">Sin canción</span>
       <span id="kw" hidden>
@@ -337,6 +408,7 @@ body.stage #fiBtn{display:none!important}
           <button tabindex="-1" data-s="0">Original<kbd>B</kbd></button>
         </span>
       </span>
+      <span class="brk"></span>
       <span id="vw" hidden>
         <span>Versión</span>
         <span class="vb">
@@ -349,13 +421,25 @@ body.stage #fiBtn{display:none!important}
         </span>
         <span id="vd"></span>
       </span>
-      <button id="spBtn" hidden tabindex="-1" title="Abrir esta canción en Spotify">🎧 Spotify</button><button id="pnBtn" hidden tabindex="-1" title="Cómo tocar esta canción en el piano">🎹 Piano</button><button id="fiBtn" hidden tabindex="-1" title="Tus notas de esta canción: entrada, salida, pad, BPM">📝 Ficha</button><span class="z" id="bz"></span>
+      <span id="tools"><button id="spBtn" hidden tabindex="-1" title="Abrir esta canción en Spotify">🎧 Spotify</button><button id="pnBtn" hidden tabindex="-1" title="Cómo tocar esta canción en el piano">🎹 Piano</button><button id="fiBtn" hidden tabindex="-1" title="Tus notas de esta canción: entrada, salida, pad, BPM">📝 Ficha</button><span class="z" id="bz"></span></span>
     </div>
     <div id="fiLine" hidden></div>
     <div id="viewer"><div id="empty"><div>Tu repertorio está vacío.<br><b>Apretá “/”</b> y buscá una canción para agregarla,<br>o tocá <b>Biblioteca</b> para ver todas.<br>Si todavía no cargaste tus canciones: <b>+ Importar PDF o ZIP</b>.</div></div></div>
     <div id="harm" hidden>
       <div id="hTabs"><button data-h="apr" class="on" tabindex="-1">Mi misión</button><button data-h="free" tabindex="-1">Practicar</button><button data-h="acom" tabindex="-1">Acompañar</button><button data-h="esc" tabindex="-1">Escalas</button><button data-h="trans" tabindex="-1">Pasar a otra canción</button><button data-h="vec" tabindex="-1">Cambiar acordes</button><button data-h="prog" tabindex="-1">Progresiones de canciones</button><button data-h="piano" tabindex="-1">Acordes</button><button data-h="circ" tabindex="-1">Tonos y grados</button><button data-h="int" tabindex="-1">Mapa de intervalos</button></div>
       <div id="hBody"></div>
+    </div>
+    <div id="dock">
+      <div id="navbar">
+        <button id="nvList" tabindex="-1" title="Lista de canciones">☰</button>
+        <button id="nvPrev" tabindex="-1" title="Canción anterior (←)"><span class="ar">◀</span><span class="lb"><small>Anterior</small><b id="nvPrevT">—</b></span></button>
+        <div id="nvPos">–</div>
+        <button id="nvNext" tabindex="-1" title="Canción siguiente (→)"><span class="lb"><small>Siguiente</small><b id="nvNextT">—</b></span><span class="ar">▶</span></button>
+      </div>
+      <div id="tbar">
+        <button tabindex="-1" data-t="list">☰</button><button tabindex="-1" data-t="prev">◀</button><button tabindex="-1" data-t="next">▶</button><button tabindex="-1" data-t="z-">A−</button><button tabindex="-1" data-t="z+">A+</button>
+        <button tabindex="-1" data-t="s-2">−1</button><button tabindex="-1" data-t="s-1">−½</button><button tabindex="-1" data-t="s0">↺</button><button tabindex="-1" data-t="s1">+½</button><button tabindex="-1" data-t="s2">+1</button>
+      </div>
     </div>
   </section>
 </div>
@@ -373,6 +457,7 @@ body.stage #fiBtn{display:none!important}
   <div class="sp-tip"><b>Para escucharlas sin internet (Premium):</b> en Spotify creá una playlist con estas canciones, en este orden, y tocá la flecha <b>Descargar</b>.</div>
   <div class="mrow"><button id="spCopy">Copiar lista</button><button id="spOpen">Abrir Spotify</button><button id="spClose">Cerrar</button></div>
 </div></div>
+<button id="hojaFab" tabindex="-1" title="Mostrar la barra (tecla H)">☰ Mostrar barra</button>
 <div id="stageBanner"><span>🎭 MODO ESCENARIO</span><span>← → pasan hoja · 1–9 cambian de canción · tono bloqueado · sin sonido</span></div>
 <div id="fiModal" hidden><div class="mbox">
   <h3 id="fiTitle">📝 Ficha de la canción</h3>
@@ -397,10 +482,6 @@ body.stage #fiBtn{display:none!important}
   <div class="sp-tip" id="pnTip"></div>
   <div class="mrow"><button id="pnClose">Cerrar</button></div>
 </div></div>
-<div id="tbar">
-  <button tabindex="-1" data-t="list">☰</button><button tabindex="-1" data-t="prev">◀</button><button tabindex="-1" data-t="next">▶</button><button tabindex="-1" data-t="z-">A−</button><button tabindex="-1" data-t="z+">A+</button>
-  <button tabindex="-1" data-t="s-2">−1</button><button tabindex="-1" data-t="s-1">−½</button><button tabindex="-1" data-t="s0">↺</button><button tabindex="-1" data-t="s1">+½</button><button tabindex="-1" data-t="s2">+1</button>
-</div>
 <div id="chordCard" hidden><div class="cc-box"><button id="ccClose" tabindex="-1" aria-label="Cerrar">✕</button><div id="ccBody"></div><div class="cc-leg"><span style="color:#f5c518">●</span> fundamental · <span style="color:#7ec8ff">●</span> notas del acorde · <span style="color:#e8744a">●</span> bajo</div></div></div>
 <div id="toast"></div>
 
@@ -780,6 +861,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   function esc2(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function renderList(scrollHi){
+    updNav();
     if(current>=0 && current<songs.length) $('bn').textContent = current+1;
     $('cSet').textContent = '('+songs.length+')'; $('cLib').textContent = '('+library.length+')';
     $('tSet').classList.toggle('on',view==='set'); $('tLib').classList.toggle('on',view==='lib');
@@ -1308,6 +1390,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       case 'r': case 'R': setZoom(1); break;
       case 'i': case 'I': invert=!invert; $('app').classList.toggle('invert',invert); toast(invert?'Colores invertidos':'Colores normales'); break;
       case 'l': case 'L': $('app').classList.toggle('nolist'); setTimeout(function(){layout(false)},50); break;
+      case 'h': case 'H': setHoja(!document.body.classList.contains('hoja')); break;
       case 'f': case 'F': if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); break;
       default: return;
     }
@@ -2504,6 +2587,27 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
   $('stageBtn').addEventListener('click',function(){ this.blur(); setStage(!document.body.classList.contains('stage')); });
   try{ if(localStorage.getItem('stage')==='1') setStage(true,true); }catch(e){}
+  // ---------- Barra de canciones abajo (v24) ----------
+  function updNav(){
+    var n = songs.length, c = current;
+    var pv = (c>0 && songs[c-1]) ? songs[c-1] : null, nx = (c>=0 && c<n-1) ? songs[c+1] : (c<0 && n ? songs[0] : null);
+    $('nvPrevT').textContent = pv ? cleanName(pv.name) : '—';
+    $('nvNextT').textContent = nx ? cleanName(nx.name) : (n ? 'Fin de la lista' : '—');
+    $('nvPrev').disabled = !pv; $('nvNext').disabled = !nx;
+    $('nvPos').textContent = (c>=0 && n) ? (c+1)+' / '+n : (n ? '– / '+n : '–');
+  }
+  $('nvPrev').addEventListener('click',function(){ this.blur(); if(current>0) openSong(current-1); });
+  $('nvNext').addEventListener('click',function(){ this.blur(); if(current<0) openSong(0); else if(current<songs.length-1) openSong(current+1); });
+  $('nvList').addEventListener('click',function(){ this.blur(); $('app').classList.remove('nolist'); $('app').classList.toggle('showlist'); });
+  // ---------- Solo la hoja (v24) ----------
+  function setHoja(on){
+    document.body.classList.toggle('hoja',on);
+    try{ localStorage.setItem('hoja', on?'1':'0'); }catch(e){}
+    setTimeout(function(){ window.dispatchEvent(new Event('resize')); },60);
+  }
+  $('hojaBtn').addEventListener('click',function(){ this.blur(); setHoja(true); });
+  $('hojaFab').addEventListener('click',function(){ this.blur(); setHoja(false); });
+  try{ if(localStorage.getItem('hoja')==='1') setHoja(true); }catch(e){}
 
 
   // ---------- Ficha de la canción ----------
