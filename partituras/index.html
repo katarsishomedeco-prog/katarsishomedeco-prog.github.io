@@ -357,6 +357,14 @@ body.harmMode #dock{display:none}
   #kw label{font-size:10px}
   #hojaFab{bottom:auto;top:10px}
 }
+/* v25: flechita para esconder / mostrar la lista */
+#sideTog{position:fixed;top:50%;left:300px;transform:translateY(-50%);z-index:26;width:22px;height:64px;padding:0;background:#26262b;border:1px solid #3a3a42;border-left:0;border-radius:0 10px 10px 0;color:var(--accent);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:.75;transition:opacity .15s,background .15s}
+#sideTog:hover{opacity:1;background:#3a3a42}
+#sideTog::before{content:'◀'}
+#app.nolist #sideTog{left:0}
+#app.nolist #sideTog::before{content:'▶'}
+body.hoja #sideTog{display:none}
+@media (max-width:860px){ #sideTog{display:none} }
 </style>
 </head>
 <body>
@@ -364,7 +372,7 @@ body.harmMode #dock{display:none}
   <div id="backdrop"></div>
   <aside id="side">
     <h1>Partituras en vivo</h1>
-    <div class="sub">Funciona sin internet · v24</div>
+    <div class="sub">Funciona sin internet · v25</div>
     <input id="q" placeholder="Buscar canción…   ( / )" autocomplete="off" spellcheck="false">
     <div id="tabs"><button id="tSet" class="on" tabindex="-1">Repertorio <span id="cSet"></span></button><button id="tLib" tabindex="-1">Biblioteca <span id="cLib"></span></button></div>
     <ul id="songs"></ul>
@@ -393,6 +401,7 @@ body.harmMode #dock{display:none}
       <b>L</b>: ocultar lista · <b>H</b>: solo la hoja · <b>F</b>: pantalla completa
     </details>
   </aside>
+  <button id="sideTog" tabindex="-1" title="Esconder / mostrar la lista (tecla L)" aria-label="Esconder o mostrar la lista"></button>
   <section id="main">
     <div id="modeBar"><span class="msw"><button data-m="song" class="on" tabindex="-1">Partituras</button><button data-m="harm" tabindex="-1">Armonía</button></span><button id="stageBtn" tabindex="-1" title="Modo escenario: bloquea cambios accidentales y pone todo oscuro">🎭 Escenario</button><button id="hojaBtn" tabindex="-1" title="Esconder todo y ver solo la hoja (tecla H)">📄 Solo la hoja</button></div>
     <div id="bar">
@@ -1389,7 +1398,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       case '-': case '_': setZoom(zoom-.1); break;
       case 'r': case 'R': setZoom(1); break;
       case 'i': case 'I': invert=!invert; $('app').classList.toggle('invert',invert); toast(invert?'Colores invertidos':'Colores normales'); break;
-      case 'l': case 'L': $('app').classList.toggle('nolist'); setTimeout(function(){layout(false)},50); break;
+      case 'l': case 'L': setSide($('app').classList.contains('nolist')); break;
       case 'h': case 'H': setHoja(!document.body.classList.contains('hoja')); break;
       case 'f': case 'F': if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); break;
       default: return;
@@ -2599,6 +2608,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   $('nvPrev').addEventListener('click',function(){ this.blur(); if(current>0) openSong(current-1); });
   $('nvNext').addEventListener('click',function(){ this.blur(); if(current<0) openSong(0); else if(current<songs.length-1) openSong(current+1); });
   $('nvList').addEventListener('click',function(){ this.blur(); $('app').classList.remove('nolist'); $('app').classList.toggle('showlist'); });
+  // ---------- Flechita de la lista (v25) ----------
+  function setSide(show){
+    $('app').classList.toggle('nolist', !show);
+    try{ localStorage.setItem('nolist', show?'0':'1'); }catch(e){}
+    setTimeout(function(){ window.dispatchEvent(new Event('resize')); },60);
+  }
+  $('sideTog').addEventListener('click',function(){ this.blur(); setSide($('app').classList.contains('nolist')); });
+  try{ if(localStorage.getItem('nolist')==='1' && window.innerWidth>860) setSide(false); }catch(e){}
   // ---------- Solo la hoja (v24) ----------
   function setHoja(on){
     document.body.classList.toggle('hoja',on);
