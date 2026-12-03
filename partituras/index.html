@@ -285,7 +285,7 @@ body.stage #fiBtn{display:none!important}
   <div id="backdrop"></div>
   <aside id="side">
     <h1>Partituras en vivo</h1>
-    <div class="sub">Funciona sin internet · v19</div>
+    <div class="sub">Funciona sin internet · v20</div>
     <input id="q" placeholder="Buscar canción…   ( / )" autocomplete="off" spellcheck="false">
     <div id="tabs"><button id="tSet" class="on" tabindex="-1">Repertorio <span id="cSet"></span></button><button id="tLib" tabindex="-1">Biblioteca <span id="cLib"></span></button></div>
     <ul id="songs"></ul>
@@ -2223,6 +2223,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         var key = norm(cleanName(it.n)), found = null;
         library.forEach(function(s){ if(norm(cleanName(s.name))===key && (!found || (s.cat||'')===(it.c||''))) found = s; });
         function apply(s){
+          // Repertorio enviado a mano (no los botones fijos): si la canción de texto cambió (p. ej. le pegaron la letra), se actualiza.
+          if(!fixedLabel && it.t && s.kind==='text' && s.text!==it.t){ s.text = it.t; s.search = norm(it.n+' '+it.t).slice(0,3500); if(it.k) s.origKey = it.k; }
           if(it.k && !s.origKey) s.origKey = it.k;
           s.shift = it.sh||0; s.variant = it.v||0; if(it.f) s.ficha = it.f;
           newSet.push(s); return saveSong(s);
