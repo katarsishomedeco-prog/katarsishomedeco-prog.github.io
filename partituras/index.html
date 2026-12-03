@@ -51,7 +51,15 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:
 .tb button:hover{background:#3a3a42}
 .tb button kbd{font-family:inherit;color:var(--muted);font-size:11px;margin-left:5px}
 #viewer{flex:1;overflow:auto;padding:14px 0 60vh;scroll-behavior:auto}
-.page{margin:0 auto 14px;background:#fff;box-shadow:0 2px 14px #0009}
+.page{margin:0 auto 14px;background:#fff;box-shadow:0 2px 14px #0009;border-radius:8px;overflow:hidden}
+.pdfhd{margin:0 auto 12px;font-family:"Plus Jakarta Sans",-apple-system,sans-serif;background:linear-gradient(180deg,#f3f1fa,#fbfaf7);color:#23263a;border-radius:10px;padding:1em 1.3em .9em;box-shadow:0 2px 14px #0009;box-sizing:border-box}
+.pdfhd .min{font-size:.62em;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#d1452a}
+.pdfhd h2{color:#1d2340;margin:.15em 0 .35em;font-size:1.7em;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.pdfhd .meta{display:flex;gap:.5em;flex-wrap:wrap}
+.pdfhd .key{background:#1d2340;color:#fff;font-weight:700;font-size:.82em;padding:.28em .8em;border-radius:99px}
+.pdfhd .key small{font-weight:500;opacity:.75}
+.pdfhd .rit{background:#e7f5f2;color:#1f7a6f;font-weight:700;font-size:.82em;padding:.28em .8em;border-radius:99px}
+#app.invert .pdfhd{filter:invert(1) hue-rotate(180deg)}
 .page canvas{display:block;width:100%;height:100%}
 #app.invert .page canvas{filter:invert(1) hue-rotate(180deg)}
 #app.invert .page{background:#000}
@@ -285,7 +293,7 @@ body.stage #fiBtn{display:none!important}
   <div id="backdrop"></div>
   <aside id="side">
     <h1>Partituras en vivo</h1>
-    <div class="sub">Funciona sin internet · v20</div>
+    <div class="sub">Funciona sin internet · v21</div>
     <input id="q" placeholder="Buscar canción…   ( / )" autocomplete="off" spellcheck="false">
     <div id="tabs"><button id="tSet" class="on" tabindex="-1">Repertorio <span id="cSet"></span></button><button id="tLib" tabindex="-1">Biblioteca <span id="cLib"></span></button></div>
     <ul id="songs"></ul>
@@ -1011,6 +1019,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if(observer) observer.disconnect();
     viewer.innerHTML='';
     var avail = Math.max(300, viewer.clientWidth-28);
+    // Encabezado v21 (mismo estilo que la hoja de texto): nombre, tono y ritmo arriba del PDF.
+    if(cs){
+      var hw = Math.floor(avail*zoom), hd = document.createElement('div'); hd.className = 'pdfhd'; hd.style.width = Math.min(hw, viewer.clientWidth-8)+'px';
+      hd.style.fontSize = Math.max(13, Math.min(20, hw/40)).toFixed(1)+'px';
+      var ki = keyInfo(cs.origKey), kname = ki ? nameOf(ki.pc+(cs.shift||0),false,curFlats(cs))+(ki.minor?'m':'') : '';
+      var rit = /LENTO/i.test(cs.cat||'') ? 'Lento' : /MEDIO/i.test(cs.cat||'') ? 'Medio' : /RAPIDO|RÁPIDO/i.test(cs.cat||'') ? 'Rápido' : '';
+      hd.innerHTML = '<div class="min">Ministerio de Alabanza</div><h2></h2><div class="meta">'
+        + (kname ? '<span class="key">Tono '+esc(kname)+(cs.shift?' <small>(original '+esc(cs.origKey)+')</small>':'')+'</span>' : '')
+        + (rit ? '<span class="rit">'+rit+'</span>' : '') + '</div>';
+      hd.querySelector('h2').textContent = cleanName(cs.name);
+      viewer.appendChild(hd);
+    }
     var pages=[], chain = Promise.resolve(); curPages = pages;
     for(var n=1;n<=doc.numPages;n++){ (function(n){ chain = chain.then(function(){ return doc.getPage(n).then(function(p){
       if(token!==openToken) return;
@@ -1402,7 +1422,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       var tn = norm(cleanName(s.name));
       note = blocks.shift().rows.filter(function(r){ return r.indexOf('class="gap"')<0 && norm(r.replace(/<[^>]+>/g,'')).indexOf(tn)!==0; });
     }
-    var key = s.origKey ? (sh ? tToken(s.origKey,'chord',sh,flats) : s.origKey) : '';
+    var kin = keyInfo(s.origKey), key = kin ? nameOf(kin.pc+sh,false,flats)+(kin.minor?'m':'') : (s.origKey||'');
     var avail = Math.max(280, viewer.clientWidth-20);
     var fs = Math.max(14, Math.min(22, avail/34)) * zoom;
     var bodyHTML = blocks.map(function(bk){
